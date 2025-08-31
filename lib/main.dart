@@ -6,15 +6,14 @@ import 'package:untitled2/screens/chat_screens.dart';
 import 'package:untitled2/screens/login_screen.dart';
 
 class AgoraChatConfig {
-  static const String appKey = "611379162#1595145";
-  static const String userId = "64249109";
+  static const String appKey = "611376711#1596129";
 }
 
-final ChatTokenController chatTokenController  = ChatTokenController();
+//final ChatTokenController chatTokenController  = ChatTokenController();
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  Get.put(ChatTokenController());
+  //Get.put(ChatTokenController());
   runApp(const MyApp());
 }
 

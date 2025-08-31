@@ -9,7 +9,7 @@ import 'all_user_controller.dart';
 
 class ChatController extends GetxController {
   // Token Controller
-  final ChatTokenController chatTokenController = Get.find<ChatTokenController>();
+  //final ChatTokenController chatTokenController = Get.find<ChatTokenController>();
   final AllUsersController allUsersController = Get.find<AllUsersController>();
   final LoginController loginController = Get.find<LoginController>();
 
