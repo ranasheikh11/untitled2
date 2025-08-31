@@ -1,13 +1,18 @@
 import 'package:agora_chat_sdk/agora_chat_sdk.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:untitled2/controller/login%20controller.dart';
 import 'package:untitled2/controller/token_controller.dart';
 
 import '../main.dart';
+import 'all_user_controller.dart';
 
 class ChatController extends GetxController {
   // Token Controller
   final ChatTokenController chatTokenController = Get.find<ChatTokenController>();
+  final AllUsersController allUsersController = Get.find<AllUsersController>();
+  final LoginController loginController = Get.find<LoginController>();
+
   // Chat log
   var logText = <String>[].obs;
 
@@ -26,10 +31,10 @@ class ChatController extends GetxController {
   }
 
   // Sign In
-  Future<void> signIn(String userId, String token) async {
-    var userId = await AgoraChatConfig.userId;
-    var token = await  chatTokenController.token.value;
-    if (userId.isEmpty || token.isEmpty) {
+  Future<void> signIn() async {
+    var userId =loginController.loginResponse.value?.user.id;
+    var token = await  loginController.chatToken;
+    if (userId!.isEmpty || token!.isEmpty) {
       addLog("Please set up User ID and Token first.");
       return;
     }
@@ -52,8 +57,8 @@ class ChatController extends GetxController {
   }
 
   // Send Message
-  void sendMessage({bool isGroupChat = false}) {
-    final chatId = chatIdController.text.trim();
+  void sendMessage({required String id,bool isGroupChat = false}) {
+    final chatId = id;
     final messageContent = messageController.text.trim();
     if (chatId.isEmpty || messageContent.isEmpty) {
       addLog("Recipient ID or message content cannot be empty.");

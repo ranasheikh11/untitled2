@@ -3,9 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:untitled2/controller/token_controller.dart';
 import 'package:untitled2/screens/chat_screens.dart';
+import 'package:untitled2/screens/login_screen.dart';
 
-// Agora Chat SDK-এর কনফিগারেশন।
-// তোমার App Key, User ID এবং Token এখানে বসাও।
 class AgoraChatConfig {
   static const String appKey = "611379162#1595145";
   static const String userId = "64249109";
@@ -24,12 +23,13 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return GetMaterialApp(
       title: 'Agora Chat Demo',
       theme: ThemeData(
         primarySwatch: Colors.blue,
       ),
-      home:  ChatScreen(appKey: AgoraChatConfig.appKey, userId: AgoraChatConfig.userId, token: chatTokenController.token.value,),
+      home: LoginScreen(),
+      //home:  ChatScreen(appKey: AgoraChatConfig.appKey, userId: AgoraChatConfig.userId, token: chatTokenController.token.value,),
     );
   }
 }

@@ -1,25 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:untitled2/controller/all_user_controller.dart';
 import 'package:untitled2/controller/chat_controller.dart';
 
+import '../main.dart';
+
 class ChatScreen extends StatelessWidget {
-  final String appKey;
   final String userId;
-  final String token;
+
 
   ChatScreen({
     super.key,
-    required this.appKey,
     required this.userId,
-    required this.token,
   });
 
   final ChatController controller = Get.put(ChatController());
   @override
   Widget build(BuildContext context) {
+    var index = 0;
+    var appKey = AgoraChatConfig.appKey;
     // Init SDK and listener once
     controller.initSDK(appKey);
     controller.addChatListener();
+
+    final AllUsersController allUsersController = Get.put(AllUsersController());
 
     return Scaffold(
       appBar: AppBar(title: const Text("Agora Chat")),
@@ -32,7 +36,7 @@ class ChatScreen extends StatelessWidget {
               children: [
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: () => controller.signIn(userId, token),
+                    onPressed: () => controller.signIn(),
                     child: const Text("SIGN IN"),
                   ),
                 ),
@@ -66,14 +70,14 @@ class ChatScreen extends StatelessWidget {
               children: [
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: () => controller.sendMessage(isGroupChat: false),
+                    onPressed: () => controller.sendMessage(id:allUsersController.usersList[index].id,isGroupChat: false,),
                     child: const Text("SEND SINGLE CHAT"),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: () => controller.sendMessage(isGroupChat: true),
+                    onPressed: () => controller.sendMessage(id:allUsersController.usersList[index].id,isGroupChat: true),
                     child: const Text("SEND GROUP CHAT"),
                   ),
                 ),
