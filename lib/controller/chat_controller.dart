@@ -8,31 +8,23 @@ import '../main.dart';
 import 'all_user_controller.dart';
 
 class ChatController extends GetxController {
-  // Token Controller
-  //final ChatTokenController chatTokenController = Get.find<ChatTokenController>();
-  final AllUsersController allUsersController = Get.find<AllUsersController>();
-  final LoginController loginController = Get.find<LoginController>();
-
-  // Chat log
+  var messages = <Map<String, String>>[].obs; // sender + content
+  final messageController = TextEditingController();
   var logText = <String>[].obs;
 
-
-
-  // Text Controllers
   final chatIdController = TextEditingController();
-  final messageController = TextEditingController();
 
-  // SDK Initialization
+
   Future<void> initSDK(String appKey) async {
-    ChatOptions options = ChatOptions(appKey: appKey, autoLogin: false);
+    ChatOptions options = ChatOptions(appKey: appKey, autoLogin: true);
     await ChatClient.getInstance.init(options);
     await ChatClient.getInstance.startCallback();
     addLog("SDK initialized successfully.");
   }
 
-  // Sign In
   Future<void> signIn() async {
-    var userId =loginController.loginResponse.value?.user.id;
+    final LoginController loginController = Get.find();
+    var userId =loginController.loginResponse.value!.user.id;
     var token = await  loginController.chatToken;
     if (userId!.isEmpty || token!.isEmpty) {
       addLog("Please set up User ID and Token first.");

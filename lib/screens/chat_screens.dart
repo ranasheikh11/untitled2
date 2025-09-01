@@ -8,95 +8,145 @@ import '../main.dart';
 class ChatScreen extends StatelessWidget {
   final String userId;
 
-
-  ChatScreen({
-    super.key,
-    required this.userId,
-  });
+  ChatScreen({super.key, required this.userId});
 
   final ChatController controller = Get.put(ChatController());
+
   @override
   Widget build(BuildContext context) {
     var index = 0;
     var appKey = AgoraChatConfig.appKey;
-    // Init SDK and listener once
+
     controller.initSDK(appKey);
     controller.addChatListener();
+    controller.signIn();
 
     final AllUsersController allUsersController = Get.put(AllUsersController());
 
+    // ---- Dummy messages add ----
+    if (controller.messages.isEmpty) {
+      controller.messages.addAll([
+        {"sender": "other", "content": "Hi Rana 👋"},
+        {"sender": "me", "content": "Hello! How are you?"},
+        {"sender": "other", "content": "I'm good, thanks!"},
+      ]);
+    }
+
     return Scaffold(
-      appBar: AppBar(title: const Text("Agora Chat")),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+      appBar: AppBar(
+        elevation: 0,
+        backgroundColor: Colors.teal,
+        titleSpacing: 0,
+        title: Row(
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () => controller.signIn(),
-                    child: const Text("SIGN IN"),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () => controller.signOut(),
-                    child: const Text("SIGN OUT"),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: controller.chatIdController,
-              decoration: const InputDecoration(
-                hintText: "Recipient User ID",
-                border: OutlineInputBorder(),
+            const CircleAvatar(
+              backgroundImage: NetworkImage(
+                "https://i.pravatar.cc/150?img=3",
               ),
+              radius: 20,
             ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: controller.messageController,
-              decoration: const InputDecoration(
-                hintText: "Message",
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () => controller.sendMessage(id:allUsersController.usersList[index].id,isGroupChat: false,),
-                    child: const Text("SEND SINGLE CHAT"),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () => controller.sendMessage(id:allUsersController.usersList[index].id,isGroupChat: true),
-                    child: const Text("SEND GROUP CHAT"),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            const Text("Chat Log:", style: TextStyle(fontWeight: FontWeight.bold)),
-            const Divider(),
-            Expanded(
-              child: Obx(() => ListView.builder(
-                itemCount: controller.logText.length,
-                itemBuilder: (_, index) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4.0),
-                  child: Text(controller.logText[index]),
-                ),
-              )),
+            const SizedBox(width: 10),
+            Text(
+              "User Name",
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ],
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.call),
+            onPressed: () {},
+          ),
+          IconButton(
+            icon: const Icon(Icons.videocam),
+            onPressed: () {},
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          // Chat Messages
+          Expanded(
+            child: Obx(() => ListView.builder(
+              padding: const EdgeInsets.all(12),
+              itemCount: controller.messages.length,
+              itemBuilder: (_, index) {
+                final msg = controller.messages[index];
+                final isMe = msg["sender"] == "me";
+                return Align(
+                  alignment:
+                  isMe ? Alignment.centerRight : Alignment.centerLeft,
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(vertical: 4),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: isMe ? Colors.teal : Colors.grey.shade300,
+                      borderRadius: BorderRadius.only(
+                        topLeft: const Radius.circular(16),
+                        topRight: const Radius.circular(16),
+                        bottomLeft:
+                        isMe ? const Radius.circular(16) : Radius.zero,
+                        bottomRight:
+                        isMe ? Radius.zero : const Radius.circular(16),
+                      ),
+                    ),
+                    child: Text(
+                      msg["content"] ?? "",
+                      style: TextStyle(
+                        color: isMe ? Colors.white : Colors.black87,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            )),
+          ),
+
+          // Bottom input field
+          SafeArea(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              color: Colors.white,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: controller.messageController,
+                      decoration: InputDecoration(
+                        hintText: "Type a message...",
+                        filled: true,
+                        fillColor: Colors.grey.shade100,
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 12),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(30),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  CircleAvatar(
+                    backgroundColor: Colors.teal,
+                    radius: 24,
+                    child: IconButton(
+                      icon: const Icon(Icons.send, color: Colors.white),
+                      onPressed: () {
+                        final text =
+                        controller.messageController.text.trim();
+                        if (text.isNotEmpty) {
+                          controller.messages
+                              .add({"sender": "me", "content": text});
+                          controller.messageController.clear();
+                        }
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -1,19 +1,16 @@
-import 'package:agora_chat_sdk/agora_chat_sdk.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:untitled2/controller/token_controller.dart';
-import 'package:untitled2/screens/chat_screens.dart';
-import 'package:untitled2/screens/login_screen.dart';
+import 'package:untitled2/screens/bottom_navigation_bar.dart';
+import 'package:untitled2/screens/sign_up_screen.dart';
+import 'package:untitled2/screens/splashScreen.dart';
 
 class AgoraChatConfig {
   static const String appKey = "611376711#1596129";
 }
 
-//final ChatTokenController chatTokenController  = ChatTokenController();
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  //Get.put(ChatTokenController());
   runApp(const MyApp());
 }
 
@@ -27,8 +24,7 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         primarySwatch: Colors.blue,
       ),
-      home: LoginScreen(),
-      //home:  ChatScreen(appKey: AgoraChatConfig.appKey, userId: AgoraChatConfig.userId, token: chatTokenController.token.value,),
+      home: SplashScreen(),
     );
   }
 }

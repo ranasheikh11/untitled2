@@ -1,7 +1,10 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'chat_controller.dart';
 
 // Model classes
 class LoginResponse {
@@ -53,6 +56,16 @@ class LoginController extends GetxController {
   String? jwtToken;
   String? chatToken;
 
+  final chatcontroller = Get.put(ChatController());
+
+
+  @override
+  void onInit() {
+    //chatcontroller.signIn();
+    super.onInit();
+  }
+
+
   Future<void> loginUser(String email, String password) async {
     isLoading.value = true;
     errorMessage.value = '';
@@ -68,8 +81,13 @@ class LoginController extends GetxController {
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
+        Get.find<ChatController>().signIn();
         final data = jsonDecode(response.body);
         loginResponse.value = LoginResponse.fromJson(data);
+
+        if(kDebugMode){
+          print('Login successful data is $data');
+        }
 
         // Save tokens in variables
         jwtToken = loginResponse.value!.jwtToken;
