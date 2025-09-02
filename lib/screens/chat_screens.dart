@@ -29,7 +29,8 @@ class _ChatScreenState extends State<ChatScreen> {
     await controller.initSDK(AgoraChatConfig.appKey);
     await controller.signIn();// wait for SDK ready
     await messageController.initPrefs();
-    await messageController.fetchMessages(ChatId: widget.userId);
+    await messageController.fetchMessages(chatId: widget.userId);
+
   }
 
   @override
@@ -83,8 +84,8 @@ class _ChatScreenState extends State<ChatScreen> {
 
                     final text = textController.text.trim();
                     if (text.isNotEmpty) {
-                      controller.sendMessage(id: widget.userId,message: text);
-                      await messageController.sendMessage(receiverId: widget.userId, message: text);
+                      controller.sendMessage(message: text);
+                      await messageController.sendMessage(message: text);
                       textController.clear();
                     }
                   },

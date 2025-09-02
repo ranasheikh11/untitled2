@@ -18,7 +18,7 @@ class FriendRequestController extends GetxController {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('jwtToken') ?? '';
 
-    final url = Uri.parse("http://10.0.2.2:5000/api/friend/friend-request");
+    final url = Uri.parse("https://finalbackend-production-c316.up.railway.app/api/friend/friend-request");
 
     try {
       // Log before request

@@ -2,7 +2,6 @@ import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
-
 import 'all_user_controller.dart';
 
 class MessageModel {
@@ -41,47 +40,68 @@ class MessageController extends GetxController {
   var messages = <MessageModel>[].obs;
   var isLoading = false.obs;
 
-  final AllUsersController allUsersController = Get.put(AllUsersController());
-
-
-  final String baseUrl = "http://10.0.2.2:5000/api";
+  final AllUsersController allUsersController = Get.find<AllUsersController>();
+  final String baseUrl = "https://finalbackend-production-c316.up.railway.app/api";
 
   late SharedPreferences prefs;
   late String? myId;
   late String? token;
-  late int index = 0;
+  int index = 0; // Make index configurable
 
   @override
   void onInit() async {
-    //final user = allUsersController.usersList[index];
     super.onInit();
-    initPrefs();
-    //fetchMessages(user2: user.id);
-
+    await initPrefs();
+    print("🔹 MessageController initialized");
+    print("🔹 MyId: $myId");
+    print("🔹 Token: $token");
   }
 
   Future<void> initPrefs() async {
     prefs = await SharedPreferences.getInstance();
     myId = prefs.getString('MyId');
     token = prefs.getString('jwtToken');
+    print("🔹 SharedPreferences Loaded: MyId=$myId, Token=$token");
+  }
+
+  /// Set the index for the recipient user
+  void setRecipientIndex(int newIndex) {
+    if (newIndex >= 0 && newIndex < allUsersController.usersList.length) {
+      index = newIndex;
+      print("🔹 Recipient index set to: $index");
+    } else {
+      print("❌ Invalid recipient index: $newIndex");
+    }
   }
 
   /// Send a message
   Future<void> sendMessage({
-    required String receiverId,
     required String message,
   }) async {
+    if (allUsersController.usersList.isEmpty) {
+      print("❌ No users available to send message to.");
+      return;
+    }
+
+    if (index < 0 || index >= allUsersController.usersList.length) {
+      print("❌ Invalid user index: $index");
+      return;
+    }
+
     try {
-      prefs = await SharedPreferences.getInstance();
-      myId = prefs.getString('MyId');
-      token = prefs.getString('jwtToken');
+      final user = allUsersController.usersList[index];
+      print("🔹 Sending message to: ${user.id}");
+      print("🔹 MyId: $myId, Token: $token");
+
       final url = Uri.parse("$baseUrl/messages");
       final body = jsonEncode({
         "senderId": myId,
-        "receiverId": receiverId,
+        "receiverId": user.id,
         "message": message,
         "type": 'text',
       });
+
+      print("📤 Request Body: $body");
 
       final response = await http.post(
         url,
@@ -92,12 +112,16 @@ class MessageController extends GetxController {
         body: body,
       );
 
+      print("📥 Response Status: ${response.statusCode}");
+      print("📥 Response Body: ${response.body}");
+
       final data = jsonDecode(response.body);
 
       if (response.statusCode == 200 && data["success"] == true) {
         final msg = MessageModel.fromJson(data["message"]);
         messages.add(msg);
         print("✅ Message Sent: ${msg.message}");
+        print("   SenderId: ${msg.senderId}, ReceiverId: ${msg.receiverId}, ChatId: ${msg.chatId}");
       } else {
         print("❌ Send Message Error: ${data['message'] ?? 'Unknown error'}");
       }
@@ -106,17 +130,20 @@ class MessageController extends GetxController {
     }
   }
 
+  /// Fetch messages for a chat
   Future<void> fetchMessages({
-    required String ChatId,
+    required String chatId,
   }) async {
-    prefs = await SharedPreferences.getInstance();
-   var  myUserId= prefs.getString('MyId');
-
-   print("my user id is $myUserId");
     try {
+      prefs = await SharedPreferences.getInstance();
+      myId = prefs.getString('MyId');
+      token = prefs.getString('jwtToken');
+
+      print("🔹 Fetching messages for ChatId: $chatId");
+      print("🔹 MyId: $myId, Token: $token");
 
       isLoading.value = true;
-      final url = Uri.parse("$baseUrl/messages/$myUserId/$ChatId");
+      final url = Uri.parse("$baseUrl/messages/$myId/$chatId");
 
       final response = await http.get(
         url,
@@ -126,15 +153,17 @@ class MessageController extends GetxController {
         },
       );
 
+      print("📥 Response Status: ${response.statusCode}");
+      print("📥 Response Body: ${response.body}");
+
       final data = jsonDecode(response.body);
 
       if (response.statusCode == 200 && data["success"] == true) {
         final List<dynamic> msgs = data["messages"];
         messages.value = msgs.map((e) => MessageModel.fromJson(e)).toList();
         print("✅ Messages Fetched: ${messages.length}");
-        print('all message is $data');
         for (var m in messages) {
-          print("${m.senderId} -> ${m.receiverId}: ${m.message}");
+          print("   ${m.id} | ${m.senderId} -> ${m.receiverId}: ${m.message} | ChatId: ${m.chatId} | Type: ${m.type}");
         }
       } else {
         print("❌ Fetch Messages Error: ${data['message'] ?? 'Unknown error'}");

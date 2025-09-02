@@ -48,7 +48,7 @@ class MyFriendsScreen extends StatelessWidget {
             return ListTile(
               trailing: IconButton(onPressed: () async {
                 //final chat = messageController.messages[index]??'no message yet';
-                await messageController.fetchMessages(ChatId:friend.id);
+                await messageController.fetchMessages(chatId:friend.id);
                 Get.to(ChatScreen(userId: user.id));
               }, icon: Icon(Icons.chat)),
               leading: CircleAvatar(

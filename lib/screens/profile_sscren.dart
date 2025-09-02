@@ -65,7 +65,7 @@ class ProfileScreen extends StatelessWidget {
                 onPressed: () {
                   controller.logout();
                   chatController.signOut();
-                  Get.offAll(() =>  LoginScreen());
+                  Get.to( LoginScreen());
                 },
                 child: const Text("Logout"),
               ),ElevatedButton(

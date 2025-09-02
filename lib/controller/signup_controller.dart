@@ -54,7 +54,7 @@ class RegisterController extends GetxController {
       });
 
       final response = await http.post(
-        Uri.parse('http://10.0.2.2:5000/api/auth/register'),
+        Uri.parse('https://finalbackend-production-c316.up.railway.app/api/auth/register'),
         headers: {"Content-Type": "application/json"},
         body: body,
       );

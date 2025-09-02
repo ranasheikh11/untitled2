@@ -23,7 +23,7 @@ class MyFriendsController extends GetxController {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('jwtToken') ?? '';
 
-    final url = Uri.parse("http://10.0.2.2:5000/api/friend/my-friends");
+    final url = Uri.parse("https://finalbackend-production-c316.up.railway.app/api/friend/my-friends");
 
     try {
       print("➡ Fetching my friends with token: $token");

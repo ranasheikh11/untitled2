@@ -71,7 +71,7 @@ class LoginController extends GetxController {
     isLoading.value = true;
     errorMessage.value = '';
 
-    final url = Uri.parse('http://10.0.2.2:5000/api/auth/login');
+    final url = Uri.parse('https://finalbackend-production-c316.up.railway.app/api/auth/login');
     final body = jsonEncode({"email": email, "password": password});
 
     try {

@@ -59,7 +59,7 @@ class FindFriendController extends GetxController {
       final position = await _getCurrentLocation();
 
       final url = Uri.parse(
-          "http://10.0.2.2:5000/api/auth/suggestions?lat=${position.latitude}&lng=${position.longitude}&range=50"
+          "https://finalbackend-production-c316.up.railway.app/api/auth/suggestions?lat=${position.latitude}&lng=${position.longitude}&range=50"
       );
 
 

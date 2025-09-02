@@ -53,7 +53,7 @@ class AllUsersController extends GetxController {
         return;
       }
 
-      final url = Uri.parse('http://10.0.2.2:5000/api/auth/all-users');
+      final url = Uri.parse('https://finalbackend-production-c316.up.railway.app/api/auth/all-users');
       final response = await http.get(
         url,
         headers: {
