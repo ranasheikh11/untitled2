@@ -11,6 +11,7 @@ class AgoraChatConfig {
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  Get.put(BottomNavController());
   runApp(const MyApp());
 }
 
@@ -24,7 +25,7 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         primarySwatch: Colors.blue,
       ),
-      home: SplashScreen(),
+      home: BottomNavScreen(),
     );
   }
 }

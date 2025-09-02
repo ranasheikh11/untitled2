@@ -5,8 +5,10 @@ import 'package:untitled2/controller/all_user_controller.dart';
 import 'package:untitled2/screens/all_user-Screen.dart';
 import 'package:untitled2/screens/chat_screens.dart';
 import 'package:untitled2/screens/login_screen.dart';
+import 'package:untitled2/screens/profile_sscren.dart';
 
 import 'get_friend_request_screen.dart';
+import 'my_friend.dart';
 
 class BottomNavController extends GetxController {
   var currentIndex = 0.obs;
@@ -22,30 +24,11 @@ class BottomNavScreen extends StatelessWidget {
 
   List<Widget> get screens => [
         Center(child: AllUsersScreen()),
-        Obx(() {
-          if (allUsersController.usersList.isEmpty ||
-              controller.currentIndex.value >= allUsersController.usersList.length) {
-            return const Center(child: Text("No user selected"));
-          }
-          return Center(
-            child: ChatScreen(
-              userId: allUsersController.usersList[controller.currentIndex.value].id,
-            ),
-          );
-        }),
+        Center(child: MyFriendsScreen()),
+
         Center(child: GetFriendRequest()),
     Center(
-      child: ElevatedButton(
-        onPressed: () async {
-          final prefs = await SharedPreferences.getInstance();
-          await prefs.clear(); // Clear all saved data
-          print("✅ Logged out: SharedPreferences cleared");
-
-          // Navigate to login screen (replace with your login route)
-          Get.to(LoginScreen());
-        },
-        child: const Text('Logout'),
-      ),
+      child: ProfileScreen(),
     ),
 
   ];

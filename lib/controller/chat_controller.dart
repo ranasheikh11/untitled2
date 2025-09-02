@@ -1,6 +1,7 @@
 import 'package:agora_chat_sdk/agora_chat_sdk.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:untitled2/controller/login%20controller.dart';
 import 'package:untitled2/controller/token_controller.dart';
 
@@ -23,16 +24,21 @@ class ChatController extends GetxController {
   }
 
   Future<void> signIn() async {
-    final LoginController loginController = Get.find();
-    var userId =loginController.loginResponse.value!.user.id;
-    var token = await  loginController.chatToken;
-    if (userId!.isEmpty || token!.isEmpty) {
+    final prefs = await SharedPreferences.getInstance();
+    final MyId = prefs.getString('MyId');
+    final token = prefs.getString('chatToken');
+    print('my id is $MyId');
+    print('my token is  $token');
+
+    final LoginController loginController = Get.put(LoginController());
+    //var token = await  loginController.chatToken;
+    if (MyId!.isEmpty || token!.isEmpty) {
       addLog("Please set up User ID and Token first.");
       return;
     }
     try {
-      await ChatClient.getInstance.loginWithToken(userId, token);
-      addLog("Logged in as: $userId");
+      await ChatClient.getInstance.loginWithToken(MyId, token);
+      addLog("Logged in as: $MyId");
     } on ChatError catch (e) {
       addLog("Login failed: ${e.description}");
     }
@@ -49,23 +55,43 @@ class ChatController extends GetxController {
   }
 
   // Send Message
-  void sendMessage({required String id,bool isGroupChat = false}) {
+  void sendMessage({required String id,required  String message, bool isGroupChat = false}) {
     final chatId = id;
-    final messageContent = messageController.text.trim();
-    if (chatId.isEmpty || messageContent.isEmpty) {
-      addLog("Recipient ID or message content cannot be empty.");
+   // final messageContent = messageController.text.trim();
+
+    // 1️⃣ Input validation
+    if (chatId.isEmpty || message.isEmpty) {
+      addLog("❌ Recipient ID or message content cannot be empty.");
       return;
     }
 
-    var msg = ChatMessage.createTxtSendMessage(
-      targetId: chatId,
-      content: messageContent,
-      chatType: isGroupChat ? ChatType.GroupChat : ChatType.Chat,
-    );
+    addLog("✉️ Preparing message for $chatId...");
+    addLog("Message content: $message");
 
-    ChatClient.getInstance.chatManager.sendMessage(msg);
-    messageController.clear();
-    addLog("Sending message to $chatId...");
+    try {
+      // 2️⃣ Create message
+      var msg = ChatMessage.createTxtSendMessage(
+        targetId: chatId,
+        content: message,
+        chatType: isGroupChat ? ChatType.GroupChat : ChatType.Chat,
+      );
+
+      addLog("📤 Sending message...");
+
+      // 3️⃣ Send message
+      ChatClient.getInstance.chatManager.sendMessage(msg);
+      addLog("✅ Message sent to $chatId successfully.");
+
+      // 4️⃣ Clear input field
+      messageController.clear();
+
+      // 5️⃣ Log success
+      addLog("✅ Message sent to $chatId successfully.");
+
+    } catch (e) {
+      // 6️⃣ Log exception
+      addLog("💥 Exception while sending message: $e");
+    }
   }
 
   // Chat Listener

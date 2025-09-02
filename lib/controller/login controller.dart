@@ -55,6 +55,7 @@ class LoginController extends GetxController {
   // Variables to save tokens
   String? jwtToken;
   String? chatToken;
+  String? myId;
 
   final chatcontroller = Get.put(ChatController());
 
@@ -92,10 +93,12 @@ class LoginController extends GetxController {
         // Save tokens in variables
         jwtToken = loginResponse.value!.jwtToken;
         chatToken = loginResponse.value!.chatToken;
+        myId = loginResponse.value!.user.id;
 
         // Save tokens in SharedPreferences
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('jwtToken', jwtToken!);
+        await prefs.setString('MyId', myId!);
         await prefs.setString('chatToken', chatToken!);
 
         print('JWT Token: $jwtToken');

@@ -1,84 +1,78 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:untitled2/controller/chat_controller.dart';
 
-// Model class for your API response
-class RegisterResponse {
-  final String jwtToken;
-  final String chatToken;
-  final bool agoraUserCreated;
-  final User user;
+import '../model/user_model.dart';
 
-  RegisterResponse({
-    required this.jwtToken,
-    required this.chatToken,
-    required this.agoraUserCreated,
-    required this.user,
-  });
-
-  factory RegisterResponse.fromJson(Map<String, dynamic> json) {
-    return RegisterResponse(
-      jwtToken: json['jwtToken'],
-      chatToken: json['chatToken'],
-      agoraUserCreated: json['agoraUserCreated'],
-      user: User.fromJson(json['user']),
-    );
-  }
-}
-
-class User {
-  final String id;
-  final String name;
-  final String email;
-
-  User({required this.id, required this.name, required this.email});
-
-  factory User.fromJson(Map<String, dynamic> json) {
-    return User(
-      id: json['id'],
-      name: json['name'],
-      email: json['email'],
-    );
-  }
-}
-
-// GetX Controller
 class RegisterController extends GetxController {
   var isLoading = false.obs;
-  var registerResponse = Rxn<RegisterResponse>();
-  var errorMessage = ''.obs;
 
-  Future<void> registerUser(String name, String email, String password) async {
+  // Form fields
+  var name = ''.obs;
+  var email = ''.obs;
+  var password = ''.obs;
+  var selectedDistrict = ''.obs;
+
+  Rx<AuthResponse?> authResponse = Rx<AuthResponse?>(null);
+
+  // Response
+  var user = {}.obs;
+  var jwtToken = ''.obs;
+  var chatToken = ''.obs;
+
+  // Sample districts list
+  final districts = [
+    'Dhaka',
+    'Mymensingh',
+    'Chittagong',
+    'Khulna',
+    'Rajshahi',
+    'Barishal',
+    'Sylhet',
+    'Rangpur',
+    'Comilla'
+  ];
+
+  Future<void> registerUser() async {
+    if (name.value.isEmpty ||
+        email.value.isEmpty ||
+        password.value.isEmpty ||
+        selectedDistrict.value.isEmpty) {
+      Get.snackbar('Error', 'All fields are required');
+      return;
+    }
+
     isLoading.value = true;
-    errorMessage.value = '';
-
-    final url = Uri.parse('http://10.0.2.2:5000/api/auth/register');
-    final body = jsonEncode({
-      "name": name,
-      "email": email,
-      "password": password,
-    });
 
     try {
+      final body = jsonEncode({
+        "name": name.value,
+        "email": email.value,
+        "password": password.value,
+        "locationName": "${selectedDistrict.value}, Bangladesh"
+      });
+
       final response = await http.post(
-        url,
+        Uri.parse('http://10.0.2.2:5000/api/auth/register'),
         headers: {"Content-Type": "application/json"},
         body: body,
       );
 
-      if (response.statusCode == 200 || response.statusCode == 201) {
-
-        final data = jsonDecode(response.body);
-        registerResponse.value = RegisterResponse.fromJson(data);
+      final data = jsonDecode(response.body);
+      if (response.statusCode == 200) {
+        authResponse.value = AuthResponse.fromJson(data);
+        print('data is $data');
+        print('auth response is ${authResponse.value}');
+        user.value = data['user'];
+        jwtToken.value = data['jwtToken'];
+        chatToken.value = data['chatToken'];
+        Get.snackbar('Success', 'User registered successfully');
       } else {
-        errorMessage.value = 'Error: ${response.statusCode}';
-        print('Error: ${response.body}');
+        Get.snackbar('Error', data['error'] ?? 'Registration failed');
       }
     } catch (e) {
-      errorMessage.value = 'Exception: $e';
-      print('Exception: $e');
+      Get.snackbar('Error', e.toString());
     } finally {
       isLoading.value = false;
     }

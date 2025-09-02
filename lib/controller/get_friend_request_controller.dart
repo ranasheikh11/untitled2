@@ -98,7 +98,45 @@ class GetFriendRequestController extends GetxController {
       print("⏹ Accept request finished for requestId: $requestId");
     }
   }
+
+  Future<void> deleteFriendRequest(String requestId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('jwtToken') ?? '';
+
+    final url = Uri.parse("http://10.0.2.2:5000/api/friend/delete-request/$requestId");
+
+    try {
+      print("➡ Deleting friend request with ID: $requestId, token: $token");
+
+      final response = await http.delete(
+        url,
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer $token",
+        },
+        body: jsonEncode({"requestId": requestId}),
+      );
+
+      print("⬅ Response status: ${response.statusCode}");
+      print("⬅ Response body: ${response.body}");
+
+      if (response.statusCode == 200) {
+
+      } else {
+        final data = jsonDecode(response.body);
+      }
+    } catch (e) {
+      print("⚠ Exception deleting friend request: $e");
+    } finally {
+      print("⏹ Delete request finished for ID: $requestId");
+    }
+  }
+
 }
+
+
+
+
 
 // Model classes
 class FriendRequest {

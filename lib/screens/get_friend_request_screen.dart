@@ -4,7 +4,9 @@ import '../controller/get_friend_request_controller.dart';
 import 'chat_screens.dart';
 
 class GetFriendRequest extends StatelessWidget {
-  final GetFriendRequestController controller = Get.put(GetFriendRequestController());
+  final GetFriendRequestController controller = Get.put(
+    GetFriendRequestController(),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -49,36 +51,50 @@ class GetFriendRequest extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
               ),
               child: ListTile(
-                contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                contentPadding: const EdgeInsets.symmetric(
+                  vertical: 12,
+                  horizontal: 16,
+                ),
                 leading: CircleAvatar(
                   radius: 26,
                   backgroundColor: Colors.blue.shade100,
                   child: Text(
-                    req.sender.name.isNotEmpty ? req.sender.name[0].toUpperCase() : "?",
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    req.sender.name.isNotEmpty
+                        ? req.sender.name[0].toUpperCase()
+                        : "?",
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 title: Text(
                   req.sender.name,
-                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                  ),
                 ),
-                subtitle: Text(
-                  req.sender.email,
-                  style: const TextStyle(color: Colors.grey, fontSize: 14),
+                subtitle: ElevatedButton(onPressed: (){
+                  controller.deleteFriendRequest(controller.requests[index].id);
+                }, child: Text('delete')),
+                trailing: GestureDetector(
+                  onTap: () {
+                    controller.acceptFriendRequest(
+                      controller.requests[index].id,
+                    );
+                  },
+                  child: Text(
+                    req.status,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: req.status == "accept"
+                          ? Colors.orange
+                          : Colors.green,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
-trailing: GestureDetector(
-  onTap: () {
-    controller.acceptFriendRequest(controller.requests[index].id);
-  },
-  child: Text(
-    req.status,
-    style: TextStyle(
-      fontSize: 14,
-      color: req.status == "accept" ? Colors.orange : Colors.green,
-      fontWeight: FontWeight.bold,
-    ),
-  ),
-),
                 onTap: () {
                   // Open chat with sender
                   Get.to(ChatScreen(userId: req.sender.id));
