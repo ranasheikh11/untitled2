@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
+import 'package:untitled2/screens/sign_up_screen.dart';
 
 import '../controller/login controller.dart';
 import 'all_user-Screen.dart';
@@ -30,15 +31,11 @@ class LoginScreen extends StatelessWidget {
                 onPressed: () async {
                   final email = emailController.text.trim();
                   final password = passwordController.text;
-
                   if (email.isEmpty || password.isEmpty) {
                     Get.snackbar("Error", "Email and password cannot be empty");
                     return;
                   }
-
                   await controller.loginUser(email, password);
-
-                  // Navigate only if login was successful
                   if (controller.loginResponse.value != null) {
                     Get.to(AllUsersScreen());
                   }
@@ -46,7 +43,12 @@ class LoginScreen extends StatelessWidget {
                 child: Text("Login"),
               );
 
+
             }),
+
+            ElevatedButton(onPressed: (){
+              Get.to(RegisterScreen());
+            }, child: Text('Sign up')),
             Obx(() {
               if (controller.loginResponse.value != null) {
                 return Text("Logged in as: ${controller.loginResponse.value!.user.name}");

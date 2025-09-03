@@ -8,13 +8,10 @@ import 'all_user_controller.dart';
 class FriendRequestController extends GetxController {
   var isLoading = false.obs;
   var message = ''.obs;
-
-  // Call this to send friend request
   Future<void> sendFriendRequest(String id) async {
     isLoading.value = true;
     message.value = '';
 
-    final allUserController = Get.find<AllUsersController>();
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('jwtToken') ?? '';
 

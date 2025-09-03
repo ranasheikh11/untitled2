@@ -62,7 +62,6 @@ class LoginController extends GetxController {
 
   @override
   void onInit() {
-    //chatcontroller.signIn();
     super.onInit();
   }
 
@@ -100,7 +99,6 @@ class LoginController extends GetxController {
         await prefs.setString('jwtToken', jwtToken!);
         await prefs.setString('MyId', myId!);
         await prefs.setString('chatToken', chatToken!);
-
         print('JWT Token: $jwtToken');
         print('Chat Token: $chatToken');
       } else {

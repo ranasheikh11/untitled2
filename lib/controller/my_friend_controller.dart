@@ -7,6 +7,7 @@ class MyFriendsController extends GetxController {
   var isLoading = false.obs;
   var friends = <MyFriend>[].obs;
   var errorMessage = ''.obs;
+  var isOnline = false.obs;
 
   @override
   void onInit() {

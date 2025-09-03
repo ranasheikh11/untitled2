@@ -40,6 +40,9 @@ dependencies:
   http: ^1.5.0
   image_picker: ^1.2.0
   geolocator: ^14.0.2
+  agora_rtc_engine: ^6.5.2
+  logger: ^2.6.1
+  permission_handler: ^12.0.1
 
 dev_dependencies:
   flutter_test:

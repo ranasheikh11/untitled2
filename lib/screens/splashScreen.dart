@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:untitled2/controller/get_chat_token.dart';
 
 import 'bottom_navigation_bar.dart';
 import 'login_screen.dart';
 
 class SplashController extends GetxController {
+
   @override
   void onInit() {
     super.onInit();
     _checkToken();
+
   }
 
   Future<void> _checkToken() async {
@@ -18,9 +21,9 @@ class SplashController extends GetxController {
     final token = prefs.getString("jwtToken");
 
     if (token == null || token.isEmpty) {
-      Get.off(() => LoginScreen()); // token নেই -> Login এ
+      Get.off(() => LoginScreen());
     } else {
-      Get.off(() => BottomNavScreen()); // token আছে -> Home এ
+      Get.off(() => BottomNavScreen());
     }
   }
 }
