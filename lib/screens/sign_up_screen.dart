@@ -5,7 +5,6 @@ import '../controller/signup_controller.dart';
 
 class RegisterScreen extends StatelessWidget {
   final RegisterController controller = Get.put(RegisterController());
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(

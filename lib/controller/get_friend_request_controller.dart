@@ -24,7 +24,7 @@ class GetFriendRequestController extends GetxController {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('jwtToken') ?? '';
 
-    final url = Uri.parse("http://10.0.2.2:5000/api/friend/get-friend-requests");
+    final url = Uri.parse("https://finalbackend-production-c316.up.railway.app/api/friend/get-friend-requests");
 
     try {
 
@@ -59,7 +59,7 @@ class GetFriendRequestController extends GetxController {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('jwtToken') ?? '';
 
-    final url = Uri.parse("http://10.0.2.2:5000/api/friend/accept-request");
+    final url = Uri.parse("https://finalbackend-production-c316.up.railway.app/api/friend/accept-request");
 
     try {
       print("➡ Attempting to accept friend request: $requestId");

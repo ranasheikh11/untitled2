@@ -50,7 +50,7 @@ class AllUsersScreen extends StatelessWidget {
             final user = controller.usersList[index];
             return GestureDetector(
               onTap: () {
-                Get.to(ChatScreen(userId: user.id));
+                Get.to(ChatScreen(userId: user.id, userName: user.name,));
               },
               child: Card(
                 elevation: 3,

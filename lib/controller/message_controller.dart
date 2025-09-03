@@ -1,7 +1,9 @@
+import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:untitled2/controller/my_friend_controller.dart';
 import 'all_user_controller.dart';
 
 class MessageModel {
@@ -39,10 +41,12 @@ class MessageModel {
 class MessageController extends GetxController {
   var messages = <MessageModel>[].obs;
   var isLoading = false.obs;
+  var isOnline = false.obs;
 
   final AllUsersController allUsersController = Get.find<AllUsersController>();
+  final MyFriendsController myFriendsController = Get.find<MyFriendsController>();
   final String baseUrl = "https://finalbackend-production-c316.up.railway.app/api";
-
+  ScrollController scrollController = ScrollController();
   late SharedPreferences prefs;
   late String? myId;
   late String? token;
@@ -89,14 +93,14 @@ class MessageController extends GetxController {
     }
 
     try {
-      final user = allUsersController.usersList[index];
-      print("🔹 Sending message to: ${user.id}");
+      final friend = myFriendsController.friends[index];
+      print("🔹 Sending message to: ${friend.id}");
       print("🔹 MyId: $myId, Token: $token");
 
       final url = Uri.parse("$baseUrl/messages");
       final body = jsonEncode({
         "senderId": myId,
-        "receiverId": user.id,
+        "receiverId": friend.id,
         "message": message,
         "type": 'text',
       });
@@ -119,7 +123,16 @@ class MessageController extends GetxController {
 
       if (response.statusCode == 200 && data["success"] == true) {
         final msg = MessageModel.fromJson(data["message"]);
-        messages.add(msg);
+        //messages.add(msg);
+        Future.delayed(Duration(milliseconds: 100), () {
+          if (scrollController.hasClients) {
+            scrollController.animateTo(
+              scrollController.position.maxScrollExtent,
+              duration: Duration(milliseconds: 300),
+              curve: Curves.easeOut,
+            );
+          }
+        });
         print("✅ Message Sent: ${msg.message}");
         print("   SenderId: ${msg.senderId}, ReceiverId: ${msg.receiverId}, ChatId: ${msg.chatId}");
       } else {
@@ -130,20 +143,28 @@ class MessageController extends GetxController {
     }
   }
 
+  String generateChatId(String id1, String id2) {
+    final ids = [id1, id2];
+    ids.sort(); // sort ascending
+    return "${ids[0]}_${ids[1]}";
+  }
+
+
+
+  /// Fetch messages for a chat
   /// Fetch messages for a chat
   Future<void> fetchMessages({
-    required String chatId,
+    required String friendId,
   }) async {
     try {
       prefs = await SharedPreferences.getInstance();
       myId = prefs.getString('MyId');
       token = prefs.getString('jwtToken');
 
-      print("🔹 Fetching messages for ChatId: $chatId");
-      print("🔹 MyId: $myId, Token: $token");
+      print("🔹 Fetching messages between: $myId and $friendId");
 
       isLoading.value = true;
-      final url = Uri.parse("$baseUrl/messages/$myId/$chatId");
+      final url = Uri.parse("$baseUrl/messages/$myId/$friendId");
 
       final response = await http.get(
         url,
@@ -174,4 +195,5 @@ class MessageController extends GetxController {
       isLoading.value = false;
     }
   }
+
 }
